@@ -386,7 +386,7 @@ val Template.hasCar get() = this !in setOf(
     Template.SPEED, Template.MINIMAL, Template.SPEED_WIDGETS, Template.WALL_CARDS, Template.WALL_SIDE, Template.ROUTE, Template.MAP_BACKGROUND,
     // Grafito lleva el auto solo de pie o en lugar del mapa si no cabe; el de Ruta es flotante; Neón no lo lleva; Pista
     // lo lleva siempre en la carretera.
-    Template.DESIGN_GRAPHITE, Template.DESIGN_ROUTE, Template.DESIGN_NEON, Template.DESIGN_TRACK, Template.DESIGN_MOSAIC,
+    Template.DESIGN_ROUTE, Template.DESIGN_NEON, Template.DESIGN_TRACK, Template.DESIGN_MOSAIC,
     // Navidad, Cabina y Horizonte van sin auto 3D a propósito (el auto solo donde va grande).
     Template.DESIGN_FOREST, Template.DESIGN_COCKPIT, Template.DESIGN_HORIZON,
 )
@@ -397,8 +397,36 @@ val Template.hasCar get() = this !in setOf(
  */
 fun Template.tiles(c: Grid, hero: String = TileTypes.CAR, skip: (String) -> Boolean = { false }): List<Tile> {
     val coarse = c.coarse
+    if (this == Template.DESIGN_GRAPHITE) ix35Fine(c, hero, skip)?.let { return it }
     if (this == Template.DESIGN_BOARDWALK) boardwalkFine(c, hero, skip)?.let { return it }
     return layout(coarse, hero, skip).map { it.scaledTo(coarse, c) }
+}
+
+/** Layout of IX35 Dash for landscape head units. Narrow or portrait screens use the original fallback. */
+private fun ix35Fine(c: Grid, hero: String, skip: (String) -> Boolean): List<Tile>? {
+    val cols = c.columns
+    val rows = c.rows
+    if (c.vertical || cols < 10 || rows < 6) return null
+    val right = maxOf(6, (cols * 0.35f + 0.5f).toInt()).coerceAtMost(cols - 4)
+    val left = cols - right
+    val clock = if (rows >= 12) 2 else 1
+    val projection = if (rows >= 9) 2 else 1
+    val media = if (rows >= 12) 3 else 2
+    val map = rows - clock - projection - media
+    val speed = 2
+    if (map < 2) return null
+    val list = mutableListOf<Tile>()
+    fun place(type: String, col: Int, row: Int, width: Int, height: Int, data: String = "", plain: Boolean = false) {
+        if (!skip(type)) list += Tile("$type-${list.size}", type, col, row, width, height, data, plain)
+    }
+    place(TileTypes.SPEEDOMETER, 0, 0, minOf(left, maxOf(4, left / 2)), speed, "style=digital", true)
+    place(hero, 0, speed, left, rows - speed, plain = true)
+    place(TileTypes.CLOCK, left, 0, right, clock, plain = true)
+    place(TileTypes.MAP, left, clock, right, map)
+    place(TileTypes.PROJECTION, left, clock + map, right, projection)
+    if (skip(TileTypes.MUSIC)) place(TileTypes.RADIO, left, clock + map + projection, right, media)
+    else place(TileTypes.MUSIC, left, clock + map + projection, right, media)
+    return list
 }
 
 /**

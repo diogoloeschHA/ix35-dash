@@ -1,3 +1,13 @@
+# IX35 Dash
+
+Experimental Android launcher for the NAVPRO head unit in a Hyundai ix35 GLS 2016. This project is a GPL-3.0 fork of [LiteDash by Irving Guerra](https://github.com/IrvingGuerra/litedash). Not affiliated with NAVPRO or Hyundai.
+
+First release: landscape home with the white ix35, GPS speed, clock, embedded map/offline navigation, Android Auto/ZLink, combined last-used radio/music tile and five bottom shortcuts. The OEM launcher stays installed; select a default launcher only after parked-vehicle testing. The vehicle illustration is static. Signal, map, playback and steering-wheel compatibility depend on the actual Android head unit.
+
+Downloads and future updates: [IX35 Dash Releases](https://github.com/diogoloeschHA/ix35-dash/releases). Full source and GPL-3.0 license remain in this repository. Original LiteDash documentation follows for reference.
+
+---
+
 <div align="center">
 <a href="https://litedash.dev/en/"><img src="brand/readme/hero-en.webp" alt="LiteDash: the launcher for your car’s Android screen" width="100%"></a>
 <br><br>

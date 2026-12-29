@@ -29,6 +29,18 @@ class DesignLayoutsTest {
 
     /** Lo que se ve de verdad en pantallas anchas: las medidas que dejó Irving, en celdas finas. */
     @Test
+    fun ix35LandscapeGridHasAllSixWidgetsAndNoOverlap() {
+        for (cols in 10..30) for (rows in 6..minOf(cols - 1, 16)) {
+            val grid = Grid(cols, rows)
+            val tiles = Template.DESIGN_GRAPHITE.tiles(grid, skip = noObd)
+            assertEquals(setOf(TileTypes.SPEEDOMETER, TileTypes.CAR, TileTypes.CLOCK, TileTypes.MAP, TileTypes.PROJECTION, TileTypes.MUSIC), tiles.map { it.type }.toSet())
+            assertEquals(6, tiles.size)
+            for (tile in tiles) assertTrue("$grid: $tile", tiles.fits(tile, grid))
+            assertTrue(tiles.single { it.type == TileTypes.MAP }.height >= 2)
+        }
+    }
+
+    @Test
     fun boardwalkOnWideScreensKeepsItsProportions() {
         val expected = mapOf(
             "26x14" to "clock@0,0,7x7 map@0,7,7x7 car@7,0,12x11 music@7,11,12x3 weather@19,0,7x7 speedometer@19,7,7x7",

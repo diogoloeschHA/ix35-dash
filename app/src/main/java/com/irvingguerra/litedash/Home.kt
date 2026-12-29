@@ -360,12 +360,29 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
             } else piece()
         }
         // Aunque sean grandes, sin biblioteca ni estaciones: eso vive en la pantalla Música (un toque la abre).
-        TileTypes.MUSIC -> MusicTile(
-            d.music, revision, Modifier.expandable(p, actions), artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
-            onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
-            // Con el inicio tapado (estacionado, el auto en grande) las ondas no corren.
-            waves = WidgetFlags.value(p.data, WidgetFlags.WAVES).takeIf { !LocalHomeCovered.current },
-        )
+        TileTypes.MUSIC -> if (d.prefs.design == "graphite" && d.prefs.ix35LastRadio) {
+            RadioTile(
+                d.music, revision,
+                // Play sin estación: la radio por internet elige en la pantalla Música; sin radio enlazada, los ajustes.
+                onIdle = {
+                    if (d.music.radioInternet) actions.onMedia(MediaTab.RADIO)
+                    else {
+                        openRadioSettings()
+                        actions.onPanel(Panel.AppsSettings)
+                    }
+                },
+                modifier = Modifier.expandable(p, actions),
+                artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
+                onOpen = remember(p.id, p.type) { { actions.onExpand(Expanded.MEDIA, p.copy(type = TileTypes.RADIO)) } },
+            )
+        } else {
+            MusicTile(
+                d.music, revision, Modifier.expandable(p, actions), artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
+                onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
+                // Con el inicio tapado (estacionado, el auto en grande) las ondas no corren.
+                waves = WidgetFlags.value(p.data, WidgetFlags.WAVES).takeIf { !LocalHomeCovered.current },
+            )
+        }
         TileTypes.RADIO -> RadioTile(
             d.music, revision,
             // Play sin estación: la radio por internet elige en la pantalla Música; sin radio enlazada, los ajustes.
@@ -380,7 +397,8 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
             artwork = p.flag(WidgetFlags.ART), skip = p.flag(WidgetFlags.SKIP),
             onOpen = remember(p.id) { { actions.onExpand(Expanded.MEDIA, p) } },
         )
-        TileTypes.CLOCK -> ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE))
+        TileTypes.CLOCK -> if (d.prefs.design == "graphite") ClockTile(date = false, alignRight = true)
+            else ClockTile(d.prefs.driverName.takeIf { p.flag(WidgetFlags.GREETING) }, clockWeather(d, p.data), date = p.flag(WidgetFlags.DATE))
         TileTypes.VOLUME -> VolumeTile(p.data, editing = actions.editing())
         TileTypes.PHONE_SCREEN -> PhoneScreenTile(d, p.data, editing = actions.editing())
         TileTypes.APP_WINDOW -> AppWindowTile(
@@ -580,7 +598,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
     // La pantalla Música en [tab] (null = la de lo que suena); [browse] la abre en la biblioteca y [from] es el
     // widget que se tocó.
     fun openMedia(tab: MediaTab?, browse: Boolean = false, from: Tile? = null) {
-        mediaTab = tab ?: if (d.music.radio.song?.playing == true) MediaTab.RADIO else MediaTab.MUSIC
+        mediaTab = tab ?: if (d.music.radio.song?.playing == true || (d.prefs.design == "graphite" && d.prefs.ix35LastRadio && d.music.song?.playing != true)) MediaTab.RADIO else MediaTab.MUSIC
+        if (d.prefs.design == "graphite" && d.prefs.ix35LastRadio != (mediaTab == MediaTab.RADIO)) d.prefs.ix35LastRadio = mediaTab == MediaTab.RADIO
         mediaBrowse = browse
         expand(Expanded.MEDIA, from)
     }
@@ -826,7 +845,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
         BarActions(
             onHome = { backToDashboard() },
             onApps = { panel = Panel.Drawer },
-            onMusic = { if (expanded == Expanded.MEDIA) expanded = null else openMedia(null) },
+            onMusic = { if (expanded == Expanded.MEDIA && (d.prefs.design != "graphite" || mediaTab == MediaTab.MUSIC)) expanded = null else openMedia(if (d.prefs.design == "graphite") MediaTab.MUSIC else null) },
+            onRadio = { if (expanded == Expanded.MEDIA && mediaTab == MediaTab.RADIO) expanded = null else openMedia(MediaTab.RADIO) },
             onNavigate = { if (expanded == Expanded.MAP) expanded = null else openMapShortcut() },
             // Chip propio del estéreo: su app de Bluetooth (la misma que usa la música). Con el Bluetooth de
             // Android, donde se empareja el celular: sus ajustes de Bluetooth (o, si la pantalla no los trae,
@@ -845,6 +865,14 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
             onBarSettings = { panel = Panel.BarSettings },
             onEdit = { expanded = null; editing = true },
         )
+    }
+
+    // Switch the combined card when a source begins playing; no extra polling or timer.
+    LaunchedEffect(inFront, d.prefs.design) {
+        if (!inFront || d.prefs.design != "graphite") return@LaunchedEffect
+        snapshotFlow { (d.music.radio.song?.playing == true) to (d.music.song?.playing == true) }.collect { (radio, music) ->
+            if (radio != music && d.prefs.ix35LastRadio != radio) d.prefs.ix35LastRadio = radio
+        }
     }
 
     // Mandos al volante: las acciones que abren algo (mapa, música, voz, inicio) se hacen aquí, una sola vez cada
@@ -947,7 +975,8 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                 // Detrás de todo, el fondo de esta página: tu imagen (Inicio y apariencia → Inicio → Fondo de pantalla) o
                 // el mapa vivo, contigo en el hueco que dejan los widgets.
                 when (d.dashboard.background) {
-                    PageBackground.WALLPAPER -> HomeWallpaper(d.prefs, key = wallpaper)
+                    PageBackground.WALLPAPER -> if (d.prefs.design == "graphite" && wallpaper == null && c.dark) Ix35Backdrop()
+                        else HomeWallpaper(d.prefs, key = wallpaper)
                     // Con algo en grande encima (la música o el mapa) se queda quieto: no se ve.
                     PageBackground.MAP -> MapBackdrop(
                         d, remember(d.dashboard.shown, d.dashboard.grid, board, rootSize) { mapFocus(d.dashboard, board, rootSize) },
@@ -1094,7 +1123,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                                     when (shownBig) {
                                         Expanded.PHONE -> PhoneExpanded(d, close, Modifier.padding(6.dp))
                                         Expanded.MEDIA -> MediaScreen(
-                                            d, mediaTab, onTab = { mediaTab = it; mediaBrowse = false }, close = close,
+                                            d, mediaTab, onTab = { mediaTab = it; mediaBrowse = false; if (d.prefs.design == "graphite" && d.prefs.ix35LastRadio != (it == MediaTab.RADIO)) d.prefs.ix35LastRadio = it == MediaTab.RADIO }, close = close,
                                             onRadioSettings = { openRadioSettings(); panel = Panel.AppsSettings },
                                             modifier = Modifier.padding(6.dp),
                                             browse = mediaBrowse,

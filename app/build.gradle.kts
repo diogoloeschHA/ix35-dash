@@ -57,7 +57,7 @@ android {
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.irvingguerra.litedash"
+        applicationId = "br.com.diogoloesch.ix35dash"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = versionCodeFrom(appVersionName)
@@ -95,7 +95,7 @@ android {
         create("github") {
             dimension = "channel"
             buildConfigField("String", "CHANNEL", "\"github\"")
-            buildConfigField("String", "UPDATES_URL", "\"https://api.github.com/repos/IrvingGuerra/litedash/releases?per_page=20\"")
+            buildConfigField("String", "UPDATES_URL", "\"https://api.github.com/repos/diogoloeschHA/ix35-dash/releases?per_page=20\"")
         }
     }
 

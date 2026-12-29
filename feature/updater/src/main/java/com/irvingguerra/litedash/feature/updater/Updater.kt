@@ -309,7 +309,7 @@ private fun isNewer(tag: String, current: Long?): Boolean {
 }
 
 /** El APK de la versión [name] en su release. */
-private fun apkName(name: String) = "litedash-$name.apk"
+private fun apkName(name: String) = "ix35-dash-$name.apk"
 
 /**
  * La suma del APK en un SHA256SUMS.txt (`<suma>  <archivo>`): la del renglón de [file] (con o sin el `*` de modo

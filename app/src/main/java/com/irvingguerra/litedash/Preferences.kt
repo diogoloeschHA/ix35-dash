@@ -459,6 +459,23 @@ class Preferences(context: Context) {
             // Arranca con el Diseño de fábrica (sus colores ya son los de fábrica; su fondo se baja cuando haya internet).
             // Quien actualiza no ve nada distinto.
             putString(PrefKeys.DESIGN, FACTORY_DESIGN.id)
+            putString(PrefKeys.THEME, ThemeMode.DARK.stored)
+            putString(PrefKeys.CAR_NAME, "Hyundai ix35")
+            putInt(PrefKeys.CAR_COLOR, FACTORY_DESIGN.carColor.toArgb())
+            FACTORY_DESIGN.accent?.let { putInt(PrefKeys.ACCENT_COLOR, it.toArgb()) }
+            FACTORY_DESIGN.cardColor?.let { putInt(PrefKeys.CARD_COLOR, it.toArgb()) }
+            putString(PrefKeys.CARD_STYLE, FACTORY_DESIGN.cardStyle.stored)
+            putFloat(PrefKeys.CARD_OPACITY, FACTORY_DESIGN.cardOpacity)
+            putString(PrefKeys.CARD_BORDER, CardBorder.THIN.stored)
+            putInt(PrefKeys.CARD_BORDER_COLOR, 0xFF30576B.toInt())
+            putString(PrefKeys.BAR_POSITION, BarPosition.BOTTOM.stored)
+            putString(PrefKeys.BAR_STYLE, BarStyle.FULL.stored)
+            putString(PrefKeys.BAR_SIZE, BarSize.SMALL.stored)
+            putString(PrefKeys.SPEED_UNITS, SpeedUnits.METRIC.stored)
+            putString(PrefKeys.TEMP_UNITS, TempUnits.CELSIUS.stored)
+            putBoolean(PrefKeys.LOGO_INTRO, false)
+            putBoolean(PrefKeys.PARKED_MODE, false)
+            putBoolean(PrefKeys.STATS, false)
             FACTORY_DESIGN.wallpaper?.let { putString(PrefKeys.DESIGN_WALLPAPER, currentWallpaper(it)) }
         }
     }
@@ -604,6 +621,9 @@ class Preferences(context: Context) {
 
     /** El último Diseño que se aplicó ([Design.id]); null = ninguno (quien ya tenía LiteDash antes de los Diseños). */
     var design by string(PrefKeys.DESIGN)
+
+    // Persist the selected source across Android process and ignition restarts.
+    var ix35LastRadio by bool("ix35_last_radio", false)
 
     /** Lo de antes del último Diseño, para «Deshacer» ([DesignUndo]); null = no hay qué deshacer. */
     var designUndo by string(PrefKeys.DESIGN_UNDO)

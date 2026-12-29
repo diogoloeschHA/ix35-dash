@@ -1,6 +1,9 @@
 package com.irvingguerra.litedash
 
 import android.text.format.Formatter
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -66,6 +69,12 @@ fun HomeCar(
     onReady: (() -> Unit)? = null,
     onTires: (() -> Unit)? = null,
 ) {
+    if (d.prefs.design == "graphite" && pkg == null) {
+        ReadyNow(onReady)
+        Image(painterResource(R.drawable.ix35_hero), contentDescription = "Hyundai ix35",
+            modifier = modifier.fillMaxSize().clickable(onClick = onClick), contentScale = ContentScale.Fit)
+        return
+    }
     val color = d.prefs.carColor
     // El sedán dibujado no carga nada: listo de una vez.
     if (pkg == null) ReadyNow(onReady)

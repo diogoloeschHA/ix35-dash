@@ -92,8 +92,10 @@ private fun glass(x: Float) = MIN_OPACITY + (1f - MIN_OPACITY) * x
 /** Los Diseños en el orden de su galería; el primero es el de fábrica. Todos gratis. */
 val DESIGNS = listOf(
     Design(
-        "graphite", R.string.design_graphite, R.string.design_graphite_tagline, Template.DESIGN_GRAPHITE, ThemeMode.DARK,
-        wallpaper = "grafito-cielo", carColor = Color(0xFFC9CED4), tones = tones(0xFF5AA9FF, 0xFFFF5A4F, 0xFF4CD98A),
+        "graphite", R.string.design_ix35, R.string.design_ix35_tagline, Template.DESIGN_GRAPHITE, ThemeMode.DARK,
+        wallpaper = null, carColor = Color(0xFFF4F6F8), accent = Color(0xFF49C9F2),
+        cardStyle = CardStyle.SOLID, cardOpacity = glass(0.85f), cardColor = Color(0xFF132630),
+        barStyle = BarStyle.FULL, tones = tones(0xFF5AA9FF, 0xFFFF5A4F, 0xFF4CD98A),
     ),
     Design(
         "cloud", R.string.design_cloud, R.string.design_cloud_tagline, Template.DESIGN_CLOUD, ThemeMode.LIGHT,

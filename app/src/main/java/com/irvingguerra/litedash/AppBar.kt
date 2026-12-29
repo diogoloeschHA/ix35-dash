@@ -90,6 +90,7 @@ class BarActions(
     val onBarSettings: () -> Unit,
     /** Dejar presionada la barra entra a acomodar (como los widgets). */
     val onEdit: () -> Unit,
+    val onRadio: () -> Unit = onMusic,
 )
 
 /**
@@ -114,6 +115,10 @@ fun AppBar(
     /** Lo que va encima de la barra, a su medida (las luces navideñas: en la flotante, solo sobre la píldora). */
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
+    if (!vertical && !editing && prefs.design == "graphite") {
+        Ix35Dock(prefs, actions)
+        return
+    }
     val c = LocalColors.current
     val k = prefs.barSize.scale
     val short = isShortScreen()

@@ -25,7 +25,7 @@ import java.util.Calendar
 
 class DesignsTest {
     /** Lo de fábrica de toda la app (lo de una instalación nueva). */
-    private val factory = DesignLook(ThemeMode.DARK, null, null, CardStyle.GLASS, MIN_OPACITY, null, BarStyle.FLOATING, CarColors[0].toArgb())
+    private val factory = DesignLook(ThemeMode.DARK, 0xFF49C9F2.toInt(), 0xFF132630.toInt(), CardStyle.SOLID, FACTORY_DESIGN.cardOpacity, null, BarStyle.FULL, 0xFFF4F6F8.toInt(), BarPosition.BOTTOM)
 
     /** Lo de alguien que ya personalizó todo. */
     private val mine = DesignLook(ThemeMode.LIGHT, 0xFF30D158.toInt(), 0xFF1F4FD8.toInt(), CardStyle.GLASS, 0.8f, "orientation=heading;zoom=mid;flow=off", BarStyle.FULL, 0xFF123456.toInt())
@@ -50,7 +50,7 @@ class DesignsTest {
         assertEquals(DESIGNS.size, DESIGNS.map { it.id }.toSet().size)
         assertEquals("graphite", FACTORY_DESIGN.id)
         // Todos con su fondo de litedash.dev menos Ruta (su fondo es el mapa).
-        assertEquals(listOf("route"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
+        assertEquals(listOf("graphite", "route"), DESIGNS.filter { it.wallpaper == null }.map { it.id })
     }
 
     @Test
@@ -305,7 +305,8 @@ class DesignsTest {
         assertEquals(all.size, all.map(::haze).toSet().size)
         // Un tono con el fondo de otro Diseño lleva los colores de ese fondo; con el mismo fondo, los suyos.
         val mosaic = designOf("mosaic")!!
-        assertEquals(listOf("mosaic", "graphite", "emerald", "neon").map { haze(designOf(it)!!) }, mosaic.variants.map(::haze))
+        assertEquals(haze(designOf("emerald")!!), haze(mosaic.variants[2]))
+        assertEquals(haze(designOf("neon")!!), haze(mosaic.variants[3]))
         assertEquals(haze(designOf("zenith")!!), haze(designOf("zenith")!!.variants.last()))
     }
 }

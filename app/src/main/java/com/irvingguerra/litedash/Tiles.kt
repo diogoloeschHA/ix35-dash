@@ -94,7 +94,7 @@ val TileSpecs = listOf(
     TileSpec(TileTypes.VOLUME, R.string.tile_volume, SizeLimits(1, 1), 6 to 2, R.string.tile_volume_help),
     // También hace lo del widget Navegar (hasta la 1.4.68): en una fila se ve como él (vuelta, Casa, Trabajo).
     TileSpec(TileTypes.MAP, R.string.tile_map, SizeLimits(4, 2), 6 to 4, R.string.tile_map_help),
-    TileSpec(TileTypes.CLOCK, R.string.tile_clock, SizeLimits(4, 2), 6 to 2, R.string.tile_clock_help),
+    TileSpec(TileTypes.CLOCK, R.string.tile_clock, SizeLimits(4, 1), 6 to 2, R.string.tile_clock_help),
     TileSpec(TileTypes.PHONE, R.string.tile_phone, SizeLimits(2, 2), 4 to 2, R.string.tile_phone_help),
     TileSpec(TileTypes.WEATHER, R.string.tile_weather, SizeLimits(4, 2), 6 to 2, R.string.tile_weather_help),
     TileSpec(TileTypes.TRIP, R.string.tile_trip, SizeLimits(4, 2), 6 to 2, R.string.tile_trip_help),
@@ -104,7 +104,7 @@ val TileSpecs = listOf(
     TileSpec(TileTypes.THEME, R.string.tile_theme, SizeLimits(2, 2), 4 to 2, R.string.tile_theme_help),
     TileSpec(TileTypes.PHONE_SCREEN, R.string.tile_phone_screen, SizeLimits(4, 3), 6 to 4, R.string.tile_phone_screen_help),
     TileSpec(TileTypes.APP_WINDOW, R.string.tile_app_window, SizeLimits(5, 4), 10 to 7, R.string.tile_app_window_help),
-    TileSpec(TileTypes.PROJECTION, R.string.tile_projection, SizeLimits(4, 2), 6 to 2, R.string.tile_projection_help),
+    TileSpec(TileTypes.PROJECTION, R.string.tile_projection, SizeLimits(4, 1), 6 to 2, R.string.tile_projection_help),
     TileSpec(TileTypes.TIRES, R.string.tile_tires, SizeLimits(2, 2), 4 to 4, R.string.tile_tires_help),
     TileSpec(TileTypes.APP, R.string.tile_app, SizeLimits(2, 2), 2 to 2, R.string.tile_app_help),
     TileSpec(TileTypes.HOST_WIDGET, R.string.tile_host_widget, SizeLimits(HostWidgets.MIN_CELLS, HostWidgets.MIN_CELLS), 4 to 4, R.string.tile_host_widget_help),
@@ -231,7 +231,7 @@ fun BigTime(clock: Clock, style: TextStyle) {
 }
 
 @Composable
-fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, date: Boolean = true) {
+fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, date: Boolean = true, alignRight: Boolean = false) {
     val c = LocalColors.current
     val clock = rememberClock()
     val hello = greeting(driverName)
@@ -242,7 +242,7 @@ fun ClockTile(driverName: String? = null, weather: WeatherRepository? = null, da
     val current = if (weather != null && weather.active) rememberWeather(weather) else null
     val fontScale = LocalDensity.current.fontScale
     CardOrBare(Modifier.fillMaxSize()) {
-        BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.CenterStart) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = if (alignRight) Alignment.CenterEnd else Alignment.CenterStart) {
             // El reloj crece con la pieza: en 1 fila es discreto, en 2 o más es protagonista; lo limita lo que
             // quepa a lo ancho (con la a.m./p.m.) y a lo alto (con la fecha y el clima), para que nunca se corte.
             val tall = maxHeight > 120.dp

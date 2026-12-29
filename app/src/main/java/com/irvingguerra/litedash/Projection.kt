@@ -78,6 +78,10 @@ fun ProjectionTile(d: Dependencies, apps: List<App>, onMissing: () -> Unit) {
     val app = projectionChoice(d, apps)
     // Mientras se lee la lista de apps no se sabe si falta: ni «No encontré…» ni mandar a sus ajustes.
     val loading = d.apps.apps == null
+    if (d.prefs.design == "graphite") {
+        Ix35Projection(app, d.apps, onClick = { if (app != null) d.apps.open(context, app) else if (!loading) onMissing() })
+        return
+    }
     ShortcutTile(
         Icons.phoneCar, stringResource(R.string.tile_projection),
         app?.name ?: if (loading) null else stringResource(R.string.projection_missing),
