@@ -1,12 +1,12 @@
-# IX35 Dash – v0.1.1
+# IX35 Dash – v0.1.2
 
 Independent GPL-3.0 fork of [LiteDash](https://github.com/IrvingGuerra/litedash) for the Hyundai ix35 GLS 2016 and NAVPRO Android head unit. Original authors and license are preserved. Not affiliated with NAVPRO or Hyundai.
 
 - Application ID: `br.com.diogoloesch.ix35dash`. Coexists with OEM and LiteDash.
-- Landscape template: GPS speed, illustrated white ix35, larger native map (the system status bar provides the clock), Android Auto/ZLink, music/radio.
+- Landscape template: GPS speed, illustrated white ix35, larger native map (the system status bar provides the only header clock), Android Auto/ZLink, music/radio.
 - Preferences store last selected source; playback transitions are observed when supported by the underlying music repository.
-- Original offline maps, radio integration and settings remain. The TopWay console adds six locally stored FM memories, direct frequency tuning and separate seek/manual-step controls; the command reference is [TheCarLauncher](https://github.com/LazarC11/TheCarLauncher). The direct tune command remains experimental until validated on the actual NAVPRO hardware. External app selection and hardware controls must be tested on the device.
-- No root, firmware replacement or OEM launcher modifications. The illustration is static, not a 3D vehicle. The five-button dock is fixed for the IX35 design in landscape.
+- Original offline maps, radio integration and settings remain. The TopWay console adds six locally stored FM memories, direct frequency tuning and separate seek/manual-step controls; the command reference is [TheCarLauncher](https://github.com/LazarC11/TheCarLauncher). Direct tuning was validated on the NAVPRO; seek display stabilization uses the native seek status and a quiet-period fallback. Headlight detection and scan behavior still require a parked test. External app selection and hardware controls must be tested on the device.
+- No root, firmware replacement or OEM launcher modifications. The original illustration is static, not a 3D vehicle; an aligned LED and fog-light overlay follows the real native headlight signal when available. The five-button dock is fixed for the IX35 design in landscape.
 - Default telemetry disabled. Existing LiteDash services supply map data, catalog and translations where applicable.
 
 ## Build and release

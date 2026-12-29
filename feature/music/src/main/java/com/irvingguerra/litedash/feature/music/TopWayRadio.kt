@@ -5,6 +5,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Message
 import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import java.lang.reflect.Method
 
 /**
@@ -71,15 +74,67 @@ internal class TopWayRadio(
 
     private val seen = HashSet<Int>()
 
+    private var fmSeek by mutableStateOf<FmSeekSession?>(null)
+    val fmSeeking: Boolean get() = fmSeek != null
+    val fmDisplayFrequency: Int? get() = fmSeek?.initialFrequency ?: fmFrequency
+
+    private val quietSeek = Runnable { if (fmSeek?.nativeActive != true) finishFmSeek() }
+    private val maxSeek = Runnable { finishFmSeek() }
+
+    private fun scheduleSeekQuiet(delay: Long) {
+        handler.removeCallbacks(quietSeek)
+        handler.postDelayed(quietSeek, delay)
+    }
+
+    private fun startFmSeek() {
+        if (fmSeeking) return
+        val initial = fmFrequency ?: return
+        fmSeek = FmSeekSession(initial)
+        handler.postDelayed(maxSeek, FmSeekSession.MAX_WAIT_MS)
+        scheduleSeekQuiet(FmSeekSession.INITIAL_QUIET_MS)
+    }
+
+    private fun seekStatus(flags: Int) {
+        val active = FmSeekSession.seeking(flags)
+        if (active) {
+            if (!fmSeeking && on == true) startFmSeek()
+            val session = fmSeek ?: return
+            fmSeek = session.status(true)
+            handler.removeCallbacks(quietSeek)
+        } else if (fmSeek?.nativeActive == true) {
+            fmSeek = fmSeek?.status(false)
+            scheduleSeekQuiet(400L)
+        }
+    }
+
+    private fun finishFmSeek(publishNow: Boolean = true) {
+        if (!fmSeeking) return
+        handler.removeCallbacks(quietSeek)
+        handler.removeCallbacks(maxSeek)
+        fmSeek = null
+        if (publishNow) publish()
+    }
+
+
     private val handler = object : Handler(Looper.getMainLooper()) {
         override fun handleMessage(m: Message) {
             // La primera vez de cada mensaje (y lo del audio siempre) al registro: así se aprende qué manda cada pantalla.
             // Las presintonías (1026, una por botón) no: llenaban el registro.
             if ((m.what != STATION && seen.add(m.what * 1000 + m.arg1)) || m.what == AUDIO || m.what == ACTIVITY) trace("topway ${m.what} ${m.arg1} ${m.arg2}${(m.obj as? String)?.let { " \"$it\"" } ?: ""}")
             when {
-                m.what == RADIO && m.arg1 == 1 -> band = m.arg2
+                m.what == RADIO && m.arg1 == 0 -> {
+                    seekStatus(m.arg2)
+                    return
+                }
+                m.what == RADIO && m.arg1 == 1 -> {
+                    band = m.arg2
+                    if (band == BAND_AM) finishFmSeek(false)
+                }
                 m.what == RADIO && m.arg1 == 2 -> {
-                    if (frequency != m.arg2) name = ""
+                    if (frequency != m.arg2) {
+                        name = ""
+                        fmSeek?.quietDelayAfterFrequency?.let(::scheduleSeekQuiet)
+                    }
                     frequency = m.arg2
                 }
                 m.what == RDS -> name = (m.obj as? String)?.trim().orEmpty()
@@ -98,7 +153,7 @@ internal class TopWayRadio(
                     if (!echo && now < reclaimUntil && letGo(m.arg1, source)) {
                         trace("topway: su app soltó la radio al irse, se vuelve a pedir")
                         takeAudio()
-                        publish()
+                        if (!fmSeeking) publish()
                         return
                     }
                     if (radio && !echo) {
@@ -111,7 +166,7 @@ internal class TopWayRadio(
                 }
                 else -> return
             }
-            publish()
+            if (!fmSeeking) publish()
         }
     }
 
@@ -157,6 +212,7 @@ internal class TopWayRadio(
 
     override fun close() {
         val u = util ?: return
+        finishFmSeek(false)
         util = null
         handler.removeCallbacksAndMessages(null)
         runCatching { u.javaClass.getMethod("stop").invoke(u) }
@@ -169,8 +225,8 @@ internal class TopWayRadio(
         write(RDS, 255, 0)
     }
 
-    override fun next() = write(RADIO, 1, 0)
-    override fun previous() = write(RADIO, 1, 1)
+    override fun next() { if (!seekFm(true)) write(RADIO, 1, 0) }
+    override fun previous() { if (!seekFm(false)) write(RADIO, 1, 1) }
 
     /** Current FM frequency in hundredths of MHz; do not fabricate one when the tuner has not replied. */
     val fmFrequency: Int? get() = frequency.takeIf { open && band != BAND_AM && it in FM_MIN..FM_MAX && it % FM_STEP == 0 }
@@ -179,7 +235,7 @@ internal class TopWayRadio(
      * A successful write is not confirmation of a tuned station: only the tuner callback updates the display.
      */
     fun tuneFm(value: Int): Boolean {
-        if (fmFrequency == null || value !in FM_MIN..FM_MAX || value % FM_STEP != 0) return false
+        if (fmSeeking || fmFrequency == null || value !in FM_MIN..FM_MAX || value % FM_STEP != 0) return false
         return writeChecked(STATION, 255, value)
     }
 
@@ -191,8 +247,14 @@ internal class TopWayRadio(
     }
 
     /** This firmware seeks only while it owns the audio; paused it steps, so don't label that as a seek. */
-    fun seekFm(up: Boolean): Boolean =
-        fmFrequency != null && on == true && writeChecked(RADIO, 1, if (up) 0 else 1)
+    fun seekFm(up: Boolean): Boolean {
+        if (fmSeeking) return true
+        if (fmFrequency == null || on != true) return false
+        startFmSeek()
+        if (writeChecked(RADIO, 1, if (up) 0 else 1)) return true
+        finishFmSeek(false)
+        return false
+    }
 
     private fun writeChecked(what: Int, a1: Int, a2: Int): Boolean {
         val u = util ?: return false
@@ -213,6 +275,7 @@ internal class TopWayRadio(
 
     /** Pausa: suelta el audio de la radio, como su app al cerrarse. */
     override fun releaseAudio() {
+        finishFmSeek(false)
         reclaimUntil = 0
         activity(source or RELEASE)
         write(FOCUS, 0xC0, source or RELEASE)
@@ -253,7 +316,7 @@ internal class TopWayRadio(
     /** Se dio play abriendo su app: suena hasta que el sintonizador diga otra cosa. */
     override fun started() {
         on = true
-        publish()
+        if (!fmSeeking) publish()
         refresh()
     }
 

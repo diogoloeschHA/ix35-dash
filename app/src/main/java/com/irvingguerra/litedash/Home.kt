@@ -1033,6 +1033,7 @@ fun Home(d: Dependencies, revision: Int, homePressed: Int) {
                             CompositionLocalProvider(LocalColors provides rememberBarColors(d.prefs, onImage = d.dashboard.background == PageBackground.WALLPAPER)) { TopBar(
                                 editing = editing,
                                 showTime = showTime,
+                                showClock = d.prefs.design != "graphite",
                                 driverName = d.prefs.driverName,
                                 weather = d.weather,
                                 onAdd = { panel = Panel.AddTile },
@@ -1466,6 +1467,7 @@ private val DESIGNS_IN_BAR = 1000.dp
 private fun TopBar(
     editing: Boolean,
     showTime: Boolean,
+    showClock: Boolean,
     driverName: String?,
     weather: WeatherRepository,
     onAdd: () -> Unit,
@@ -1548,7 +1550,7 @@ private fun TopBar(
             if (!showTime) return@Row
             WeatherChip(weather)
             StatusIcons()
-            Label(clock.full, Typography.subtitle, maxLines = 1)
+            if (showClock) Label(clock.full, Typography.subtitle, maxLines = 1)
         }
     }
 }

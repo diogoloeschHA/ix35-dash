@@ -71,8 +71,12 @@ fun HomeCar(
 ) {
     if (d.prefs.design == "graphite" && pkg == null) {
         ReadyNow(onReady)
-        Image(painterResource(R.drawable.ix35_hero), contentDescription = "Hyundai ix35",
-            modifier = modifier.fillMaxSize().graphicsLayer(scaleX = 1.12f, scaleY = 1.12f).clickable(onClick = onClick), contentScale = ContentScale.Fit)
+        val lights = rememberLightsNight(d.prefs) == true
+        Box(modifier.fillMaxSize().graphicsLayer(scaleX = 1.12f, scaleY = 1.12f).clickable(onClick = onClick)) {
+            Image(painterResource(R.drawable.ix35_hero), contentDescription = "Hyundai ix35",
+                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            if (lights) Ix35HeadlampGlow(Modifier.matchParentSize())
+        }
         return
     }
     val color = d.prefs.carColor

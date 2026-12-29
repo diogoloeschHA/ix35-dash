@@ -1,11 +1,11 @@
-## IX35 Dash 0.1.1
+## IX35 Dash 0.1.2
 
-- Mapa maior sem relógio duplicado (migração do layout original, preservando as outras peças).
-- ix35 ligeiramente ampliada, atalhos mais legíveis e velocímetro digital simples.
-- Luzes sazonais desligadas na atualização; aviso da tela inicial com a marca IX35 Dash.
-- Rádio FM TopWay/NAVPRO experimental: seis memórias locais (toque para sintonizar; mantenha pressionado para salvar), sintonia em passos de 0,1 MHz e busca de emissoras quando o rádio toca. A seta ainda abre o rádio original.
-- Mapa offline, botão Android Auto/ZLink e alternância da última fonte preservados.
+- Faróis principais e de neblina da imagem original da ix35 acendem juntos em LED branco conforme o sinal nativo de iluminação. Sem sinal confirmado, ficam apagados. A integração deve ser validada na NAVPRO.
+- Busca FM com frequência estável e mensagem "Buscando emissora…" até o sintonizador confirmar o fim da busca, com alternativa por intervalo sem mudanças para firmwares que não enviam o estado da busca.
+- Controles de sintonia −/+ (0,1 MHz) ao lado da frequência; busca automática, play/pausa e seis memórias preservados. Durante a busca, aguarde seu término para sintonizar ou gravar memórias.
+- Relógio duplicado do cabeçalho IX35 removido; permanecem o relógio nativo, saudação, data e indicadores existentes.
+- Preservados mapa offline, Android Auto/ZLink, última fonte de mídia, layout, configurações e assinatura.
 
-O comando de frequência direta foi identificado no protocolo TopWay (referência: [TheCarLauncher, TwService](https://github.com/LazarC11/TheCarLauncher)). A confirmação da sintonia vem do MCU, não de dados simulados. Valide o rádio, Android Auto, câmera de ré e comandos de volante com o veículo estacionado antes de usar o launcher como tela inicial.
+Teste os faróis, rádio, Android Auto, comandos de volante e câmera de ré com o veículo estacionado. A identificação do estado dos faróis e o fim da busca dependem dos eventos enviados pelo MCU da central. Referência do protocolo de rádio: [TheCarLauncher](https://github.com/LazarC11/TheCarLauncher). Fork independente de LiteDash, GPL-3.0; não altera o firmware.
 
-Fork independente de LiteDash, GPL-3.0; não substitui o firmware nem remove o launcher original. Atualizações assinadas mantêm o identificador do aplicativo e a chave existentes, e o Android poderá exigir confirmação para instalar.
+Atualize pelo próprio aplicativo; o Android pode pedir confirmação para instalar. Não é necessário desinstalar a versão anterior.

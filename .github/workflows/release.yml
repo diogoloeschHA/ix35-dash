@@ -61,6 +61,8 @@ jobs:
 
       - name: Test dashboard layout
         run: ./gradlew :feature:dashboard:testDebugUnitTest --tests '*DesignLayoutsTest' --console=plain
+      - name: Test FM seek state
+        run: ./gradlew :feature:music:testDebugUnitTest --tests '*FmSeekSessionTest' --console=plain
       - name: Compile APK
         run: ./gradlew :app:assembleGithubRelease --console=plain
 

@@ -57,7 +57,8 @@ internal fun Ix35FmPanel(repo: MusicRepository, modifier: Modifier, onSettings: 
     val context = LocalContext.current
     val song = repo.radio.song
     val tuner = repo.factoryFor(repo.radio) as? TopWayRadio
-    val current = tuner?.fmFrequency
+    val current = tuner?.fmDisplayFrequency
+    val seeking = tuner?.fmSeeking == true
     val playing = song?.playing == true
     val rds = tuner?.name.orEmpty().trim()
     var memories by remember(repo) { mutableStateOf(List(6) { repo.readMemory(it) }) }
@@ -66,6 +67,7 @@ internal fun Ix35FmPanel(repo: MusicRepository, modifier: Modifier, onSettings: 
     fun live() = repo.factoryFor(repo.radio) as? TopWayRadio
     fun save(index: Int) {
         val radio = live()
+        if (radio?.fmSeeking == true) { report("Aguarde a busca terminar."); return }
         val frequency = radio?.fmFrequency
         if (radio == null || frequency == null) {
             report("Aguardando a frequência FM da central.")
@@ -77,12 +79,15 @@ internal fun Ix35FmPanel(repo: MusicRepository, modifier: Modifier, onSettings: 
         report("Memória ${index + 1} salva.")
     }
     fun tune(memory: FmMemory) {
+        if (live()?.fmSeeking == true) { report("Aguarde a busca terminar."); return }
         if (live()?.tuneFm(memory.frequency) != true) report("Sintonia direta indisponível. Abra o rádio original.")
     }
     fun step(up: Boolean) {
+        if (live()?.fmSeeking == true) { report("Aguarde a busca terminar."); return }
         if (live()?.stepFm(up) != true) report("A frequência não pode ser alterada.")
     }
     fun seek(up: Boolean) {
+        if (live()?.fmSeeking == true) return
         if (!repo.radio.playingNow()) {
             report("Dê play para buscar uma emissora.")
             return
@@ -91,11 +96,13 @@ internal fun Ix35FmPanel(repo: MusicRepository, modifier: Modifier, onSettings: 
     }
 
     BoxWithConstraints(modifier) {
-        val numberSize = if (maxHeight < 220.dp) 34 else 46
+        val tunerWidth = (maxWidth - 18.dp) * 0.43f
+        val numberSize = if (tunerWidth < 215.dp) 28 else if (maxHeight < 220.dp) 34 else 46
+        val stepSize = if (tunerWidth < 215.dp) 40.dp else 48.dp
         // In the unlikely case of a very narrow/short window, keep access to the OEM and playback controls.
         if (maxWidth < 390.dp || maxHeight < 154.dp) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Label(song?.title ?: "Rádio FM", Typography.title, maxLines = 1)
+                Label(if (seeking) "Buscando emissora…" else song?.title ?: "Rádio FM", Typography.title, maxLines = 1)
                 RadioControls(repo, song, onSettings, size = 48.dp, playSize = 48.dp, gap = 8.dp)
                 Label("Gire a tela para acessar as memórias.", Typography.small, c.textMuted, 1)
             }
@@ -103,22 +110,21 @@ internal fun Ix35FmPanel(repo: MusicRepository, modifier: Modifier, onSettings: 
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 Column(Modifier.weight(0.43f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceEvenly,
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Label(if (rds.isNotBlank()) rds else if (current != null) "Rádio FM" else song?.title ?: "Rádio FM",
-                        Typography.subtitle, c.text, maxLines = 1)
-                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Label(current?.let(::frequencyText) ?: "—", Typography.clock.copy(fontSize = numberSize.sp, lineHeight = (numberSize + 2).sp), c.text, 1)
-                        Label("MHz", Typography.small, c.textMuted, 1, Modifier.padding(bottom = 4.dp))
+                    Label(if (seeking) "Buscando emissora…" else if (rds.isNotBlank()) rds else if (current != null) "Rádio FM" else song?.title ?: "Rádio FM",
+                        Typography.subtitle, if (seeking) c.accent else c.text, maxLines = 1)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        IconButton(Icons.minus, { step(false) }, size = stepSize, background = c.surfaceHigh, label = "Diminuir frequência 0,1 MHz")
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Label(current?.let(::frequencyText) ?: "—", Typography.clock.copy(fontSize = numberSize.sp, lineHeight = (numberSize + 2).sp), c.text, 1)
+                            Label("MHz", Typography.small, c.textMuted, 1)
+                        }
+                        IconButton(Icons.plus, { step(true) }, size = stepSize, background = c.surfaceHigh, label = "Aumentar frequência 0,1 MHz")
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         IconButton(Icons.previous, { seek(false) }, size = 48.dp, background = c.surfaceHigh, label = "Buscar emissora anterior")
                         IconButton(if (playing) Icons.pause else Icons.play, { repo.radio.toggle(playing) }, size = 48.dp,
                             background = c.primary, color = c.onPrimary, label = if (playing) "Pausar rádio" else "Tocar rádio")
                         IconButton(Icons.next, { seek(true) }, size = 48.dp, background = c.surfaceHigh, label = "Buscar próxima emissora")
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        IconButton(Icons.minus, { step(false) }, size = 48.dp, background = c.surfaceHigh, label = "Diminuir frequência 0,1 MHz")
-                        Label("0,1 MHz", Typography.small, c.textMuted, 1)
-                        IconButton(Icons.plus, { step(true) }, size = 48.dp, background = c.surfaceHigh, label = "Aumentar frequência 0,1 MHz")
                     }
                 }
                 Column(Modifier.weight(0.57f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
