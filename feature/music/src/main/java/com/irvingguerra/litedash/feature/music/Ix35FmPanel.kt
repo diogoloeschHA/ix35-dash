@@ -91,6 +91,7 @@ internal fun Ix35FmPanel(repo: MusicRepository, modifier: Modifier, onSettings: 
     }
 
     BoxWithConstraints(modifier) {
+        val numberSize = if (maxHeight < 220.dp) 34 else 46
         // In the unlikely case of a very narrow/short window, keep access to the OEM and playback controls.
         if (maxWidth < 390.dp || maxHeight < 154.dp) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -104,8 +105,7 @@ internal fun Ix35FmPanel(repo: MusicRepository, modifier: Modifier, onSettings: 
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Label(if (rds.isNotBlank()) rds else if (current != null) "Rádio FM" else song?.title ?: "Rádio FM",
                         Typography.subtitle, c.text, maxLines = 1)
-                    val numberSize = if (maxHeight < 220.dp) 34 else 46
-                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         Label(current?.let(::frequencyText) ?: "—", Typography.clock.copy(fontSize = numberSize.sp, lineHeight = (numberSize + 2).sp), c.text, 1)
                         Label("MHz", Typography.small, c.textMuted, 1, Modifier.padding(bottom = 4.dp))
                     }
