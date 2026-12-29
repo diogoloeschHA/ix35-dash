@@ -424,7 +424,7 @@ internal fun MakeHome(revision: Int, primary: Boolean = true, beforeRequest: () 
     // Mientras se pregunta al sistema, nada (sin asomar el botón un instante).
     val isHome = rememberIsHome(revision, returns) ?: return
     if (isHome) Label(stringResource(R.string.welcome_already_home), Typography.body, LocalColors.current.accent)
-    else Button(stringResource(R.string.make_home), { beforeRequest(); request() }, primary = primary)
+    else Button(stringResource(R.string.ix35_choose_home), { beforeRequest(); request() }, primary = primary)
 }
 
 /** Tu nombre (para el saludo del inicio): hasta 24 letras; vacío = sin nombre. */

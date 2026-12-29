@@ -684,7 +684,7 @@ class MusicRepository(internal val context: Context) {
     // —— Radio de fábrica: su perfil ([FactoryRadio]) ——
 
     /** El perfil de la radio de fábrica de la FM enlazada, si su marca lo tiene (ver [FactoryRadioKind]). */
-    internal var factory: FactoryRadio? = null
+    internal var factory: FactoryRadio? by mutableStateOf(null)
     /** Sube en cada arranque o parada: un perfil que termina de abrir tarde se descarta. */
     internal var factoryRun = 0
     /**

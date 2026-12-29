@@ -29,15 +29,35 @@ class DesignLayoutsTest {
 
     /** Lo que se ve de verdad en pantallas anchas: las medidas que dejó Irving, en celdas finas. */
     @Test
-    fun ix35LandscapeGridHasAllSixWidgetsAndNoOverlap() {
+    fun ix35LandscapeGridHasFiveWidgetsAndNoOverlap() {
         for (cols in 10..30) for (rows in 6..minOf(cols - 1, 16)) {
             val grid = Grid(cols, rows)
             val tiles = Template.DESIGN_GRAPHITE.tiles(grid, skip = noObd)
-            assertEquals(setOf(TileTypes.SPEEDOMETER, TileTypes.CAR, TileTypes.CLOCK, TileTypes.MAP, TileTypes.PROJECTION, TileTypes.MUSIC), tiles.map { it.type }.toSet())
-            assertEquals(6, tiles.size)
+            assertEquals(setOf(TileTypes.SPEEDOMETER, TileTypes.CAR, TileTypes.MAP, TileTypes.PROJECTION, TileTypes.MUSIC), tiles.map { it.type }.toSet())
+            assertEquals(5, tiles.size)
             for (tile in tiles) assertTrue("$grid: $tile", tiles.fits(tile, grid))
-            assertTrue(tiles.single { it.type == TileTypes.MAP }.height >= 2)
+            assertTrue(tiles.single { it.type == TileTypes.MAP }.height >= 3)
+            assertEquals(0, tiles.single { it.type == TileTypes.MAP }.row)
         }
+    }
+
+    @Test
+    fun ix35UpgradePreservesOtherTilesAndMapData() {
+        val old = listOf(
+            Tile("speedometer-0", TileTypes.SPEEDOMETER, 0, 0, 6, 2, "style=digital", true),
+            Tile("car-1", TileTypes.CAR, 0, 2, 12, 8, "", true),
+            Tile("clock-2", TileTypes.CLOCK, 12, 0, 8, 1, "", true),
+            Tile("map-3", TileTypes.MAP, 12, 1, 8, 5, "custom-map"),
+            Tile("projection-4", TileTypes.PROJECTION, 12, 6, 8, 2),
+            Tile("music-5", TileTypes.MUSIC, 12, 8, 8, 2),
+        )
+        val upgraded = expandIx35Map(old)
+        assertEquals(5, upgraded.size)
+        assertEquals(old[3].copy(row = 0, height = 6), upgraded.single { it.type == TileTypes.MAP })
+        assertTrue(upgraded.containsAll(old.filter { it.type !in setOf(TileTypes.CLOCK, TileTypes.MAP) }))
+        assertEquals(upgraded, expandIx35Map(upgraded))
+        val custom = old.map { if (it.type == TileTypes.CLOCK) it.copy(id = "my-clock") else it }
+        assertEquals(custom, expandIx35Map(custom))
     }
 
     @Test

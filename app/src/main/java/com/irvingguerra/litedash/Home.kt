@@ -407,7 +407,7 @@ fun TileContent(d: Dependencies, p: Tile, loaded: List<App>?, car: CarPackage?, 
         )
         TileTypes.WEATHER -> WeatherTile(d.weather, days = p.flag(WidgetFlags.DAYS), range = p.flag(WidgetFlags.RANGE))
         TileTypes.TRIP -> TripTile(d, time = p.flag(WidgetFlags.TIME), average = p.flag(WidgetFlags.AVERAGE), heading = p.flag(WidgetFlags.HEADING), service = p.flag(WidgetFlags.SERVICE))
-        TileTypes.SPEEDOMETER -> SpeedometerTile(d, remember(p.data) { GaugeLook.parse(p.data) })
+        TileTypes.SPEEDOMETER -> if (d.prefs.design == "graphite") Ix35Speedometer(d) else SpeedometerTile(d, remember(p.data) { GaugeLook.parse(p.data) })
         TileTypes.GAUGE -> GaugeTile(
             d, signalOf(p.data), remember(p.data) { GaugeLook.parse(p.data) },
             onPick = { actions.onPanel(Panel.PickGauge(p.id)) },
@@ -1559,8 +1559,8 @@ private fun HomePrompt(prefs: Preferences, revision: Int) {
     val (request, returns) = rememberRequestHome()
     // Fuera del hilo principal (pregunta al sistema); mientras llega, sin aviso.
     if (rememberIsHome(revision, returns) != false) return
-    Notice(stringResource(R.string.not_home_notice)) {
-        Button(stringResource(R.string.make_home), request, primary = true)
+    Notice(stringResource(R.string.ix35_not_home)) {
+        Button(stringResource(R.string.ix35_choose_home), request, primary = true)
         Button(stringResource(R.string.dont_ask), { prefs.dontAskHome = true })
     }
 }

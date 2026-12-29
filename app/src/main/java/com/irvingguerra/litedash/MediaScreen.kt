@@ -60,6 +60,7 @@ fun MediaScreen(
                 MediaTab.MUSIC -> MusicExpanded(d.music, startBrowsing = browse, browser = { picked -> PlayerBrowser(PlayerSource.USB, picked, Modifier.fillMaxSize()) })
                 MediaTab.RADIO -> RadioExpanded(
                     d.music, onSettings = onRadioSettings,
+                    ix35Fm = d.prefs.design == "graphite",
                     browser = if (d.music.radioInternet) { picked ->
                         // La distancia a cada estación en la unidad elegida (Inicio y apariencia → Unidades).
                         val miles = d.prefs.units.miles

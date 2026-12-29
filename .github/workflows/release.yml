@@ -4,12 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'app/**'
-      - 'feature/**'
-      - 'core/**'
-      - 'gradle/**'
+      # A version bump is the explicit publication event. Ordinary edits are not releases.
       - 'version.properties'
-      - '.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
       publish:
@@ -40,7 +36,7 @@ jobs:
         run: echo "VERSION=$(grep '^VERSION_NAME=' version.properties | cut -d= -f2)" >> "$GITHUB_ENV"
 
       - name: Prepare signing key
-        if: inputs.publish == true
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish == true)
         env:
           IX35_SIGNING_BUNDLE: ${{ secrets.IX35_SIGNING_BUNDLE }}
         run: |
@@ -77,17 +73,21 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ix35-dash-${{ inputs.publish && 'signed' || 'test' }}
+          name: ix35-dash-${{ (github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish == true)) && 'signed' || 'test' }}
           path: out/*
           retention-days: 14
 
       - name: Publish signed release
-        if: inputs.publish == true
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish == true)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           test -n "$LITEDASH_STORE_FILE"
-          gh release create "v$VERSION" out/* --target "$GITHUB_SHA" --title "IX35 Dash $VERSION" --notes "IX35 Dash $VERSION – experimental launcher. Test while parked. OEM launcher remains installed. Source: GPL-3.0 fork of LiteDash."
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION already exists; preserving the published APK."
+          else
+            gh release create "v$VERSION" out/* --target "$GITHUB_SHA" --title "IX35 Dash $VERSION" --notes-file RELEASE_NOTES.md
+          fi
 
       - name: Remove temporary signing key
         if: always()

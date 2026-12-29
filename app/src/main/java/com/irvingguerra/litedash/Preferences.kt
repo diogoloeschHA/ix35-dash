@@ -452,6 +452,11 @@ class Preferences(context: Context) {
     init {
         keepClockAndVolumeBareInDesigns()
         p.splitBestAccel()
+        // Disable seasonal decorations on upgrade; an explicit later choice in Settings is retained.
+        if (!p.getBoolean("ix35_lights_011", false)) p.edit {
+            putBoolean(PrefKeys.HOLIDAY_LIGHTS, false)
+            putBoolean("ix35_lights_011", true)
+        }
         if (freshInstall) p.edit {
             // Tus favoritas de la barra empiezan vacías (antes se sugerían las instaladas, y quien ya tenía LiteDash las
             // conserva).

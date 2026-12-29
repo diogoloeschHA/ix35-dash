@@ -78,7 +78,10 @@ internal class TopWayRadio(
             if ((m.what != STATION && seen.add(m.what * 1000 + m.arg1)) || m.what == AUDIO || m.what == ACTIVITY) trace("topway ${m.what} ${m.arg1} ${m.arg2}${(m.obj as? String)?.let { " \"$it\"" } ?: ""}")
             when {
                 m.what == RADIO && m.arg1 == 1 -> band = m.arg2
-                m.what == RADIO && m.arg1 == 2 -> frequency = m.arg2
+                m.what == RADIO && m.arg1 == 2 -> {
+                    if (frequency != m.arg2) name = ""
+                    frequency = m.arg2
+                }
                 m.what == RDS -> name = (m.obj as? String)?.trim().orEmpty()
                 m.what == AUDIO -> {
                     // Su app pidió un número que no se conoce y la pantalla le dio el audio con él: ese es.
@@ -168,6 +171,35 @@ internal class TopWayRadio(
 
     override fun next() = write(RADIO, 1, 0)
     override fun previous() = write(RADIO, 1, 1)
+
+    /** Current FM frequency in hundredths of MHz; do not fabricate one when the tuner has not replied. */
+    val fmFrequency: Int? get() = frequency.takeIf { open && band != BAND_AM && it in FM_MIN..FM_MAX && it % FM_STEP == 0 }
+
+    /** TopWay's direct tuning command (also documented by TheCarLauncher, TwService.radioTune).
+     * A successful write is not confirmation of a tuned station: only the tuner callback updates the display.
+     */
+    fun tuneFm(value: Int): Boolean {
+        if (fmFrequency == null || value !in FM_MIN..FM_MAX || value % FM_STEP != 0) return false
+        return writeChecked(STATION, 255, value)
+    }
+
+    fun stepFm(up: Boolean): Boolean {
+        val current = fmFrequency ?: return false
+        val next = current + if (up) FM_STEP else -FM_STEP
+        if (next !in FM_MIN..FM_MAX) return false
+        return tuneFm(next)
+    }
+
+    /** This firmware seeks only while it owns the audio; paused it steps, so don't label that as a seek. */
+    fun seekFm(up: Boolean): Boolean =
+        fmFrequency != null && on == true && writeChecked(RADIO, 1, if (up) 0 else 1)
+
+    private fun writeChecked(what: Int, a1: Int, a2: Int): Boolean {
+        val u = util ?: return false
+        val method = write3 ?: return false
+        return runCatching { method.invoke(u, what, a1, a2) }
+            .onFailure { trace("topway write $what failed") }.isSuccess
+    }
 
     /** Play sin abrir su app: pide el audio para la radio, como ella al abrirse, y la estación. */
     override fun takeAudio() {
@@ -272,6 +304,9 @@ internal class TopWayRadio(
         private const val RELEASE = 0x80
         private const val RECLAIM_MS = 3_000L
         private const val BAND_AM = 2
+        private const val FM_MIN = 7600
+        private const val FM_MAX = 10800
+        private const val FM_STEP = 10
         /** Las teclas que el MCU pasa a la fuente que suena (`com.tw.bt` las manda así desde su sesión). */
         private const val KEY = 513
 

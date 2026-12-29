@@ -63,8 +63,8 @@ internal fun Ix35Dock(prefs: Preferences, actions: BarActions) {
             for ((icon, label, action) in buttons) {
                 Column(Modifier.weight(1f).fillMaxHeight().clickable(onClick = action),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Icon(icon, c.text, 24.dp)
-                    Label(label, Typography.small.copy(fontSize = 11.sp), c.text, maxLines = 1)
+                    Icon(icon, c.text, 28.dp)
+                    Label(label, Typography.small.copy(fontSize = 12.sp), c.text, maxLines = 1)
                 }
             }
         }

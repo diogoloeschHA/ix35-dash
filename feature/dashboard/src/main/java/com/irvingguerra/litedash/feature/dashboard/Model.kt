@@ -409,10 +409,9 @@ private fun ix35Fine(c: Grid, hero: String, skip: (String) -> Boolean): List<Til
     if (c.vertical || cols < 10 || rows < 6) return null
     val right = maxOf(6, (cols * 0.35f + 0.5f).toInt()).coerceAtMost(cols - 4)
     val left = cols - right
-    val clock = if (rows >= 12) 2 else 1
     val projection = if (rows >= 9) 2 else 1
     val media = if (rows >= 12) 3 else 2
-    val map = rows - clock - projection - media
+    val map = rows - projection - media
     val speed = 2
     if (map < 2) return null
     val list = mutableListOf<Tile>()
@@ -421,11 +420,10 @@ private fun ix35Fine(c: Grid, hero: String, skip: (String) -> Boolean): List<Til
     }
     place(TileTypes.SPEEDOMETER, 0, 0, minOf(left, maxOf(4, left / 2)), speed, "style=digital", true)
     place(hero, 0, speed, left, rows - speed, plain = true)
-    place(TileTypes.CLOCK, left, 0, right, clock, plain = true)
-    place(TileTypes.MAP, left, clock, right, map)
-    place(TileTypes.PROJECTION, left, clock + map, right, projection)
-    if (skip(TileTypes.MUSIC)) place(TileTypes.RADIO, left, clock + map + projection, right, media)
-    else place(TileTypes.MUSIC, left, clock + map + projection, right, media)
+    place(TileTypes.MAP, left, 0, right, map)
+    place(TileTypes.PROJECTION, left, map, right, projection)
+    if (skip(TileTypes.MUSIC)) place(TileTypes.RADIO, left, map + projection, right, media)
+    else place(TileTypes.MUSIC, left, map + projection, right, media)
     return list
 }
 

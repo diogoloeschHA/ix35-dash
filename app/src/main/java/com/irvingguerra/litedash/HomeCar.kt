@@ -72,7 +72,7 @@ fun HomeCar(
     if (d.prefs.design == "graphite" && pkg == null) {
         ReadyNow(onReady)
         Image(painterResource(R.drawable.ix35_hero), contentDescription = "Hyundai ix35",
-            modifier = modifier.fillMaxSize().clickable(onClick = onClick), contentScale = ContentScale.Fit)
+            modifier = modifier.fillMaxSize().graphicsLayer(scaleX = 1.12f, scaleY = 1.12f).clickable(onClick = onClick), contentScale = ContentScale.Fit)
         return
     }
     val color = d.prefs.carColor

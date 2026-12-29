@@ -38,6 +38,7 @@ fun RadioExpanded(
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     browser: (@Composable (onPicked: () -> Unit) -> Unit)? = null,
+    ix35Fm: Boolean = false,
 ) {
     val c = LocalColors.current
     val song = repo.radio.song
@@ -62,6 +63,10 @@ fun RadioExpanded(
         }
         if (song == null && target == null) {
             NoRadio(onSettings, Modifier.weight(1f).fillMaxWidth())
+            return@ExpandedCard
+        }
+        if (ix35Fm && target == TopWayRadio.PACKAGE && !internet) {
+            Ix35FmPanel(repo, Modifier.weight(1f).fillMaxWidth(), onSettings)
             return@ExpandedCard
         }
         val onIdle: () -> Unit = { if (canBrowse) browsing = true }

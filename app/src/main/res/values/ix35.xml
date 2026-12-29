@@ -2,4 +2,6 @@
 <resources>
     <string name="design_ix35" translatable="false">IX35 Dash</string>
     <string name="design_ix35_tagline" translatable="false">Seu ix35, mapa e mídia.</string>
+    <string name="ix35_not_home" translatable="false">IX35 Dash ainda não é sua tela inicial.</string>
+    <string name="ix35_choose_home" translatable="false">Escolher IX35 Dash</string>
 </resources>

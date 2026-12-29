@@ -1,6 +1,18 @@
 package com.irvingguerra.litedash
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.irvingguerra.litedash.core.ui.Label
+import com.irvingguerra.litedash.core.ui.LocalColors
+import com.irvingguerra.litedash.core.ui.Typography
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,6 +53,31 @@ fun SpeedometerTile(d: Dependencies, look: GaugeLook) {
     val kmh = d.bus.watch(Signal.SPEED)
     val miles = d.prefs.units.miles
     SpeedGaugeCard((kmh ?: 0f).toMiles(miles), miles, speedTag(d), look, d.prefs.carColor, rememberSpeedFront(d, look))
+}
+
+/** Compact, live digital speed with no decorative arc. Never indicates zero when no reading is available. */
+@Composable
+fun Ix35Speedometer(d: Dependencies) {
+    val obdOn = rememberObd(d)?.state == ObdState.ON
+    val (gps, ask) = rememberGpsPermission(d)
+    if (!obdOn && !gps) {
+        ShortcutTile(Icons.speed, stringResource(R.string.tile_speedometer), stringResource(R.string.tap_to_enable), ask)
+        return
+    }
+    if (!obdOn) KeepTripRunning(d.trip)
+    val kmh = d.bus.watch(Signal.SPEED)
+    val miles = d.prefs.units.miles
+    val c = LocalColors.current
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 4.dp)) {
+        val numberSize = (maxHeight.value * 0.46f).coerceIn(22f, 48f)
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+            Label(listOf(stringResource(R.string.speed_title), speedTag(d)).filter { it.isNotBlank() }.joinToString(" · ").uppercase(), Typography.label, c.textMuted, 1)
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Label(kmh?.let { String.format(currentLocale(), "%.0f", it.toMiles(miles)) } ?: "—", Typography.clock.copy(fontSize = numberSize.sp, lineHeight = (numberSize * 1.05f).sp), c.text, 1)
+                Label(speedUnit(miles), Typography.small, c.textMuted, 1, Modifier.padding(bottom = 3.dp))
+            }
+        }
+    }
 }
 
 /**

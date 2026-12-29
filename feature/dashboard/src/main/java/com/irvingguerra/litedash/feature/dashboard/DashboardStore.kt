@@ -13,6 +13,23 @@ class DashboardStore(context: Context) {
     init {
         toFineGrid()
         keepClockAndVolumeBare()
+        upgradeIx35Layout()
+    }
+
+    /** Only migrate the original IX35 0.1.0 clock/map pair, never reset a custom layout or another design. */
+    private fun upgradeIx35Layout() {
+        val key = "ix35_layout_011"
+        if (prefs.getBoolean(key, false)) return
+        val edit = prefs.edit()
+        for (page in 0 until pages) {
+            if (template(page) != Template.DESIGN_GRAPHITE) continue
+            for (grid in grids(page)) {
+                val before = read(grid, page) ?: continue
+                val after = expandIx35Map(before)
+                if (before != after) edit.putString(layoutKey(page, grid), formatLayout(after))
+            }
+        }
+        edit.putBoolean(key, true).apply()
     }
 
     /**
@@ -164,6 +181,19 @@ class DashboardStore(context: Context) {
         // Un widget de otra app nunca es la pieza grande: su número no se puede repetir en otras cuadrículas.
         if (type == TileTypes.HOST_WIDGET) return
         prefs.edit().putString(HERO_TYPE, type).putString(HERO_DATA, "").apply()
+    }
+}
+
+/** The former default clock was directly above the map. Match that pair and preserve other tile IDs/data. */
+internal fun expandIx35Map(tiles: List<Tile>): List<Tile> {
+    val clock = tiles.singleOrNull { it.id == "clock-2" && it.type == TileTypes.CLOCK && it.row == 0 } ?: return tiles
+    val map = tiles.singleOrNull {
+        it.id == "map-3" && it.type == TileTypes.MAP && it.col == clock.col &&
+            it.width == clock.width && it.row == clock.height
+    } ?: return tiles
+    if (tiles.none { it.type == TileTypes.PROJECTION } || tiles.none { it.type == TileTypes.CAR }) return tiles
+    return tiles.filterNot { it.id == clock.id }.map {
+        if (it.id == map.id) it.copy(row = 0, height = map.height + clock.height) else it
     }
 }
 
